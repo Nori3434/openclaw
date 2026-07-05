@@ -1,6 +1,7 @@
 import { resolveFetch } from "./fetch.js";
 import { type ProviderAuth, resolveProviderAuths } from "./provider-usage.auth.js";
 import {
+  buildXiaomiUsageSnapshot,
   fetchClaudeUsage,
   fetchCodexUsage,
   fetchCopilotUsage,
@@ -67,11 +68,8 @@ export async function loadProviderUsageSummary(
           case "openrouter":
             return await fetchOpenRouterUsage(auth.token, timeoutMs, fetchFn);
           case "xiaomi":
-            return {
-              provider: "xiaomi",
-              displayName: PROVIDER_LABELS.xiaomi,
-              windows: [],
-            };
+            // No public usage API; see provider-usage.fetch.xiaomi.ts.
+            return buildXiaomiUsageSnapshot();
           case "zai":
             return await fetchZaiUsage(auth.token, timeoutMs, fetchFn);
           default:
