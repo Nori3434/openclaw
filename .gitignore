@@ -121,3 +121,7 @@ dist/protocol.schema.json
 
 # Synthing
 **/.stfolder/
+
+# Local agent state and scratch work notes (this fork only — not for upstream)
+.omc/
+_fable_config_migration_notes.md
