@@ -77,6 +77,35 @@ describe("fetchClaudeUsage", () => {
     ]);
   });
 
+  it("keeps both sonnet and opus windows when both are present", async () => {
+    const mockFetch = createProviderUsageFetch(async () =>
+      makeResponse(200, {
+        seven_day_sonnet: { utilization: 67 },
+        seven_day_opus: { utilization: 91 },
+      }),
+    );
+
+    const result = await fetchClaudeUsage("token", 5000, mockFetch);
+
+    expect(result.windows).toEqual([
+      { label: "Sonnet", usedPercent: 67 },
+      { label: "Opus", usedPercent: 91 },
+    ]);
+  });
+
+  it("does not let a sonnet window without utilization hide the opus window", async () => {
+    const mockFetch = createProviderUsageFetch(async () =>
+      makeResponse(200, {
+        seven_day_sonnet: {},
+        seven_day_opus: { utilization: 44 },
+      }),
+    );
+
+    const result = await fetchClaudeUsage("token", 5000, mockFetch);
+
+    expect(result.windows).toEqual([{ label: "Opus", usedPercent: 44 }]);
+  });
+
   it("returns HTTP errors with provider message suffix", async () => {
     const mockFetch = createProviderUsageFetch(async () =>
       makeResponse(403, {

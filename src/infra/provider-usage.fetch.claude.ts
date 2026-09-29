@@ -35,12 +35,14 @@ function buildClaudeUsageWindows(data: ClaudeUsageResponse): UsageWindow[] {
     });
   }
 
-  const modelWindow = data.seven_day_sonnet || data.seven_day_opus;
-  if (modelWindow?.utilization !== undefined) {
-    windows.push({
-      label: data.seven_day_sonnet ? "Sonnet" : "Opus",
-      usedPercent: clampPercent(modelWindow.utilization),
-    });
+  const modelWindows = [
+    { label: "Sonnet", window: data.seven_day_sonnet },
+    { label: "Opus", window: data.seven_day_opus },
+  ];
+  for (const { label, window } of modelWindows) {
+    if (window?.utilization !== undefined) {
+      windows.push({ label, usedPercent: clampPercent(window.utilization) });
+    }
   }
 
   return windows;
